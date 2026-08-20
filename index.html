@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2026 护考真题 · 脑室引流护理</title>
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: linear-gradient(135deg, #e8f3ff 0%, #f6f9fc 100%); color: #1f2d3d; min-height: 100vh; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 18px 16px 40px; }
+
+  /* 顶部条 */
+  .topbar { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 12px 16px; border-radius: 14px; box-shadow: 0 4px 16px rgba(56,128,255,.08); margin-bottom: 14px; }
+  .topbar .title { font-size: 14px; font-weight: 600; color: #1f6feb; }
+  .topbar .sub { font-size: 11px; color: #8a94a6; margin-top: 2px; }
+  .qr-btn { background: #1f6feb; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+
+  /* 题卡 */
+  .card { background: #fff; border-radius: 16px; padding: 20px 18px; box-shadow: 0 6px 22px rgba(31,111,235,.07); margin-bottom: 14px; }
+  .tag { display: inline-block; background: #eaf2ff; color: #1f6feb; font-size: 11px; padding: 3px 10px; border-radius: 10px; margin-bottom: 10px; }
+  .stem { font-size: 16px; line-height: 1.7; color: #2c3e50; margin-bottom: 16px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; align-items: flex-start; gap: 10px; padding: 13px 14px; border: 2px solid #eef2f7; border-radius: 12px; cursor: pointer; transition: all .18s ease; font-size: 15px; }
+  .opt:active { transform: scale(.98); }
+  .opt .letter { width: 26px; height: 26px; border-radius: 50%; background: #f0f3f7; color: #5a6a7e; font-weight: 600; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .opt .text { flex: 1; line-height: 1.5; }
+  .opt.selected { border-color: #1f6feb; background: #f4f9ff; }
+  .opt.selected .letter { background: #1f6feb; color: #fff; }
+
+  .submit { width: 100%; background: linear-gradient(135deg,#1f6feb,#4a9bff); color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 16px; box-shadow: 0 6px 18px rgba(31,111,235,.3); transition: transform .15s; }
+  .submit:active { transform: translateY(1px); }
+  .submit:disabled { background: #c5d0dd; box-shadow: none; cursor: not-allowed; }
+
+  /* 二维码弹层 */
+  .mask { position: fixed; inset: 0; background: rgba(20,30,50,.55); display: none; align-items: center; justify-content: center; z-index: 100; }
+  .mask.show { display: flex; }
+  .qr-box { background: #fff; padding: 20px; border-radius: 16px; text-align: center; max-width: 90%; }
+  .qr-box h3 { font-size: 15px; margin-bottom: 12px; color: #1f6feb; }
+  .qr-box #qrcode { display: block; margin: 0 auto 10px; width: 200px; height: 200px; }
+  .qr-box p { font-size: 12px; color: #8a94a6; }
+  .qr-box .close { margin-top: 12px; background: #1f6feb; color: #fff; border: none; padding: 8px 22px; border-radius: 8px; font-size: 13px; }
+
+  /* 通用结果页 */
+  .page { display: none; }
+  .page.active { display: block; animation: fade .35s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* 通关页 */
+  .win-hero { text-align: center; padding: 28px 18px; }
+  .check { width: 88px; height: 88px; margin: 0 auto 16px; border-radius: 50%; background: #e8f9ef; display: flex; align-items: center; justify-content: center; animation: pop .5s cubic-bezier(.18,.89,.32,1.28); }
+  @keyframes pop { 0% { transform: scale(0); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  .check svg { width: 50px; height: 50px; }
+  .check path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .6s .3s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .win-title { font-size: 22px; font-weight: 700; color: #16a36a; margin-bottom: 8px; }
+  .win-tip { font-size: 13px; color: #6a7888; line-height: 1.7; }
+  .confetti { position: fixed; top: -10px; width: 8px; height: 14px; opacity: 0; pointer-events: none; z-index: 50; }
+  .confetti.go { animation: fall 2.4s linear forwards; }
+  @keyframes fall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(105vh) rotate(540deg); } }
+
+  /* 错误后果页 */
+  .fail-hero { text-align: center; padding: 20px 14px; }
+  .x-mark { width: 70px; height: 70px; margin: 0 auto 14px; border-radius: 50%; background: #fde8e8; display: flex; align-items: center; justify-content: center; animation: shake .5s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  .x-mark svg { width: 40px; height: 40px; }
+  .fail-title { font-size: 20px; font-weight: 700; color: #e74c3c; margin-bottom: 6px; }
+  .fail-sub { font-size: 13px; color: #8a94a6; margin-bottom: 18px; }
+
+  .scene { background: #fff; border-radius: 16px; padding: 22px 18px; box-shadow: 0 6px 22px rgba(231,76,60,.10); margin-bottom: 14px; }
+  .scene-head { font-size: 14px; font-weight: 600; color: #c0392b; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .scene-head::before { content: ""; width: 4px; height: 16px; background: #e74c3c; border-radius: 2px; }
+
+  /* 患者 SVG 动画 */
+  .patient { display: flex; justify-content: center; margin: 8px 0 18px; }
+  .patient svg { width: 120px; height: 120px; }
+  .patient .head { transform-origin: 60px 50px; animation: nod 1.4s ease-in-out infinite; }
+  @keyframes nod { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+  .patient .pain { animation: pulse 1.2s ease-in-out infinite; transform-origin: center; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(1.18); } }
+
+  /* 症状列表 */
+  .symptoms { display: grid; gap: 12px; }
+  .symptom { display: flex; align-items: flex-start; gap: 14px; padding: 14px 14px; background: #fef5f5; border-left: 3px solid #e74c3c; border-radius: 10px; }
+  .symptom .ico { width: 60px; height: 60px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .symptom .ico svg { width: 100%; height: 100%; }
+  .symptom .label { flex: 1; font-size: 14px; color: #2c3e50; line-height: 1.6; padding-top: 2px; }
+  .symptom .label b { color: #c0392b; font-size: 15px; }
+
+  /* === 头痛动画 === */
+  @keyframes painPulse { 0%,100%{transform:scale(.6);opacity:.9} 50%{transform:scale(1.1);opacity:.2} }
+  @keyframes painPulse2 { 0%,100%{transform:scale(.4);opacity:.8} 50%{transform:scale(.9);opacity:0} }
+  .sv-headache .ring1 { transform-origin: 48px 32px; animation: painPulse 1s ease-out infinite; }
+  .sv-headache .ring2 { transform-origin: 48px 32px; animation: painPulse 1s .3s ease-out infinite; }
+  .sv-headache .ring3 { transform-origin: 48px 32px; animation: painPulse2 1s .5s ease-out infinite; }
+  @keyframes headSway { 0%,100%{transform:rotate(-2deg)} 50%{transform:rotate(2deg)} }
+  .sv-headache .head-group { transform-origin: 30px 32px; animation: headSway 1.2s ease-in-out infinite; }
+
+  /* === 呕吐动画 === */
+  @keyframes vomitFlow { 0%{transform:translateY(8px);opacity:0} 20%{opacity:1} 100%{transform:translateY(-28px);opacity:0} }
+  .sv-vomit .particle1 { animation: vomitFlow 1.6s infinite; }
+  .sv-vomit .particle2 { animation: vomitFlow 1.6s .4s infinite; }
+  .sv-vomit .particle3 { animation: vomitFlow 1.6s .8s infinite; }
+  .sv-vomit .particle4 { animation: vomitFlow 1.6s 1.2s infinite; }
+  @keyframes mouthOpen { 0%,100%{ry:2} 50%{ry:4} }
+  .sv-vomit .mouth { animation: mouthOpen .6s ease-in-out infinite; }
+  @keyframes stomachWave { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+  .sv-vomit .stomach { transform-origin: 40px 48px; animation: stomachWave .8s ease-in-out infinite; }
+
+  /* === 视乳头水肿动画 === */
+  @keyframes discSwell { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(1.3)} }
+  .sv-eye .disc { transform-origin: 40px 40px; animation: discSwell 1.5s ease-in-out infinite; }
+  @keyframes blurWave { 0%,100%{opacity:.3} 50%{opacity:.9} }
+  .sv-eye .blur1 { animation: blurWave 1.2s ease-in-out infinite; }
+  .sv-eye .blur2 { animation: blurWave 1.2s .4s ease-in-out infinite; }
+  @keyframes pupilConstrict { 0%,100%{r:6} 50%{r:4} }
+  .sv-eye .pupil { animation: pupilConstrict 2s ease-in-out infinite; }
+
+  /* === 库欣反应动画 === */
+  @keyframes mercuryRise { 0%{transform:scaleY(.15)} 50%{transform:scaleY(1)} 100%{transform:scaleY(.15)} }
+  .sv-cushing .mercury { transform-origin: 36px 58px; animation: mercuryRise 2s ease-in-out infinite; }
+  @keyframes heartSlow { 0%,100%{transform:scale(1)} 15%{transform:scale(1.15)} 30%{transform:scale(1)} 80%{transform:scale(1)} 90%{transform:scale(1.1)} }
+  .sv-cushing .heart { transform-origin: 30px 32px; animation: heartSlow 2s ease-in-out infinite; }
+  @keyframes breathIrreg { 0%{rx:14;ry:10} 30%{rx:16;ry:11} 50%{rx:13;ry:9} 70%{rx:15;ry:10.5} 100%{rx:14;ry:10} }
+  .sv-cushing .lung { animation: breathIrreg 2.2s ease-in-out infinite; }
+  @keyframes ecgMove { 0%{stroke-dashoffset:80} 100%{stroke-dashoffset:0} }
+  .sv-cushing .ecg-line { stroke-dasharray:80; animation: ecgMove 1.2s linear infinite; }
+
+  /* === 意识障碍动画 === */
+  @keyframes zFloat { 0%{transform:translate(0,0) scale(.5);opacity:0} 30%{opacity:1} 100%{transform:translate(8px,-22px) scale(1.2);opacity:0} }
+  .sv-conscious .z1 { animation: zFloat 2.4s infinite; }
+  .sv-conscious .z2 { animation: zFloat 2.4s .6s infinite; }
+  .sv-conscious .z3 { animation: zFloat 2.4s 1.2s infinite; }
+  @keyframes eyeClose { 0%,70%,100%{ry:3} 80%,95%{ry:.5} }
+  .sv-conscious .eye-l, .sv-conscious .eye-r { animation: eyeClose 3s ease-in-out infinite; }
+  @keyframes headDroop { 0%,60%,100%{transform:rotate(0)} 70%,90%{transform:rotate(6deg)} }
+  .sv-conscious .head-grp { transform-origin: 30px 32px; animation: headDroop 3s ease-in-out infinite; }
+  @keyframes colorFade { 0%,60%,100%{fill:#fde0c4} 70%,90%{fill:#c5b8a8} }
+  .sv-conscious .face-color { animation: colorFade 3s ease-in-out infinite; }
+
+  /* ICP 数值动画 */
+  .icp { display: flex; align-items: center; gap: 16px; padding: 16px; background: linear-gradient(135deg,#fff5f5,#ffeaea); border-radius: 12px; margin-top: 14px; }
+  .icp .gauge { position: relative; width: 60px; height: 60px; flex-shrink: 0; }
+  .icp .gauge svg { transform: rotate(-90deg); }
+  .icp .gauge .val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #c0392b; }
+  .icp .desc { font-size: 12px; color: #6a7888; line-height: 1.6; }
+  .icp .desc b { color: #c0392b; font-size: 14px; }
+
+  /* 解释框 */
+  .explain { background: #fff8e6; border-left: 3px solid #f0ad4e; padding: 14px 16px; border-radius: 8px; font-size: 13px; color: #6a5b2f; line-height: 1.7; margin-bottom: 14px; }
+  .explain b { color: #b8821f; }
+
+  /* 统计区 */
+  .stats { background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 6px 22px rgba(31,111,235,.07); margin-top: 14px; }
+  .stats h3 { font-size: 15px; color: #1f2d3d; margin-bottom: 4px; }
+  .stats .sub2 { font-size: 11px; color: #8a94a6; margin-bottom: 14px; }
+  .stat-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+  .stat-row .lbl { width: 28px; font-weight: 600; color: #5a6a7e; flex-shrink: 0; }
+  .stat-row .bar { flex: 1; height: 18px; background: #f0f3f7; border-radius: 9px; overflow: hidden; position: relative; }
+  .stat-row .fill { height: 100%; border-radius: 9px; width: 0; transition: width 1s ease; }
+  .stat-row.correct .fill { background: linear-gradient(90deg,#16a36a,#4dd391); }
+  .stat-row.wrong .fill { background: linear-gradient(90deg,#e74c3c,#ff7b6b); }
+  .stat-row .pct { width: 42px; text-align: right; font-size: 12px; color: #6a7888; }
+  .rate-big { text-align: center; padding: 8px 0 14px; border-bottom: 1px dashed #eef2f7; margin-bottom: 14px; }
+  .rate-big .num { font-size: 36px; font-weight: 700; color: #1f6feb; }
+  .rate-big .lab { font-size: 12px; color: #8a94a6; }
+
+  .again { width: 100%; background: #1f6feb; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 14px; margin-top: 14px; cursor: pointer; }
+  .again.outline { background: #fff; color: #1f6feb; border: 1.5px solid #1f6feb; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 顶部 -->
+  <div class="topbar">
+    <div>
+      <div class="title">2026 年护考真题 · 在线答题</div>
+      <div class="sub">脑室引流护理 · 单题练习</div>
+    </div>
+    <button class="qr-btn" onclick="showQR()">显示二维码</button>
+  </div>
+
+  <!-- 答题页 -->
+  <div id="page-quiz" class="page active">
+    <div class="card">
+      <span class="tag">护理学 · 第 1 题</span>
+      <div class="stem">
+        患者，女，55 岁。因脑室出血行侧脑室外引流，术后连接引流瓶，妥善固定引流管和引流瓶。引流管开口的位置应在
+      </div>
+      <div class="opts" id="opts">
+        <div class="opt" data-key="A" onclick="choose(this)"><div class="letter">A</div><div class="text">高于侧脑室平面 10～15 cm</div></div>
+        <div class="opt" data-key="B" onclick="choose(this)"><div class="letter">B</div><div class="text">高于侧脑室平面 25～30 cm</div></div>
+        <div class="opt" data-key="C" onclick="choose(this)"><div class="letter">C</div><div class="text">低于侧脑室平面 15～30 cm</div></div>
+        <div class="opt" data-key="D" onclick="choose(this)"><div class="letter">D</div><div class="text">低于侧脑室平面 60 cm</div></div>
+        <div class="opt" data-key="E" onclick="choose(this)"><div class="letter">E</div><div class="text">与侧脑室平面平齐</div></div>
+      </div>
+      <button class="submit" id="submitBtn" disabled onclick="submit()">提交答案</button>
+    </div>
+  </div>
+
+  <!-- 通关页 -->
+  <div id="page-win" class="page">
+    <div class="card">
+      <div class="win-hero">
+        <div class="check">
+          <svg viewBox="0 0 52 52">
+            <path d="M14 27 L23 36 L39 18" fill="none" stroke="#16a36a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="win-title">恭喜通关！</div>
+        <div class="win-tip">引流管开口高于侧脑室平面 10～15 cm，<br>可维持正常颅内压，避免脑脊液过度流失或反流。</div>
+      </div>
+      <div class="explain">
+        <b>原理：</b>侧脑室外引流瓶的高度决定颅内压。瓶口高于侧脑室 10～15 cm，相当于维持正常颅内压（80～180 mmH₂O）；过低会引起低颅压综合征，过高则引流不畅。
+      </div>
+      <div id="stats-win"></div>
+      <button class="again outline" onclick="reset()">再答一次</button>
+    </div>
+  </div>
+
+  <!-- 错误后果页 -->
+  <div id="page-fail" class="page">
+    <div class="card">
+      <div class="fail-hero">
+        <div class="x-mark">
+          <svg viewBox="0 0 52 52"><path d="M16 16 L36 36 M36 16 L16 36" stroke="#e74c3c" stroke-width="6" stroke-linecap="round"/></svg>
+        </div>
+        <div class="fail-title">操作失误！</div>
+        <div class="fail-sub">引流管位置不当 → 患者出现颅内压异常表现</div>
+      </div>
+
+      <div class="scene">
+        <div class="scene-head">患者临床表现</div>
+        <div class="patient">
+          <svg viewBox="0 0 120 120">
+            <!-- 头部摆动 -->
+            <g class="head">
+              <circle cx="60" cy="55" r="28" fill="#fde0c4" stroke="#e0a878" stroke-width="2"/>
+              <circle cx="50" cy="55" r="3" fill="#2c3e50"/>
+              <circle cx="70" cy="55" r="3" fill="#2c3e50"/>
+              <path d="M48 70 Q60 64 72 70" stroke="#2c3e50" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <!-- 引流管 -->
+              <path d="M60 28 Q62 18 70 12" stroke="#aaa" stroke-width="2.5" fill="none"/>
+              <rect x="68" y="6" width="14" height="10" rx="2" fill="#d4d4d4"/>
+            </g>
+            <!-- 身体 -->
+            <path d="M40 88 Q60 80 80 88 L80 110 L40 110 Z" fill="#e8f3ff" stroke="#1f6feb" stroke-width="1.5"/>
+            <!-- 疼痛星 -->
+            <g class="pain">
+              <path d="M92 30 L96 36 L102 32 L98 38 L104 42 L96 42 L96 50 L92 44 L88 50 L88 42 L80 42 L86 38 L82 32 L88 36 Z" fill="#e74c3c"/>
+            </g>
+            <!-- 呕吐物 -->
+            <g opacity=".85">
+              <ellipse cx="38" cy="92" rx="4" ry="2.5" fill="#9b59b6"/>
+              <ellipse cx="46" cy="98" rx="3" ry="2" fill="#27ae60"/>
+              <ellipse cx="32" cy="100" rx="3" ry="2" fill="#f1c40f"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="symptoms">
+          <div class="symptom">
+            <div class="ico">
+              <!-- 头痛：头部 + 搏动性疼痛光环 -->
+              <svg class="sv-headache" viewBox="0 0 60 60">
+                <g class="head-group">
+                  <circle cx="30" cy="32" r="16" fill="#fde0c4" stroke="#e0a878" stroke-width="1.5"/>
+                  <circle cx="25" cy="30" r="2" fill="#2c3e50"/>
+                  <circle cx="35" cy="30" r="2" fill="#2c3e50"/>
+                  <path d="M24 38 Q30 36 36 38" stroke="#2c3e50" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                  <!-- 手按太阳穴 -->
+                  <path d="M22 34 Q20 32 22 28 Q24 30 24 34" fill="#fde0c4" stroke="#e0a878" stroke-width="1"/>
+                </g>
+                <!-- 搏动疼痛光环 -->
+                <circle class="ring1" cx="48" cy="32" r="8" fill="none" stroke="#e74c3c" stroke-width="2" opacity=".8"/>
+                <circle class="ring2" cx="48" cy="32" r="12" fill="none" stroke="#e74c3c" stroke-width="1.5" opacity=".6"/>
+                <circle class="ring3" cx="48" cy="32" r="16" fill="none" stroke="#e74c3c" stroke-width="1" opacity=".4"/>
+                <!-- 闪电疼痛标记 -->
+                <path d="M46 26 L48 30 L50 28 L52 32" stroke="#e74c3c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="label"><b>头痛</b>：进行性加剧，以前额及颞部为主，呈搏动性</div>
+          </div>
+
+          <div class="symptom">
+            <div class="ico">
+              <!-- 呕吐：头部侧面 + 喷射性呕吐物 -->
+              <svg class="sv-vomit" viewBox="0 0 60 60">
+                <g class="stomach">
+                  <path d="M8 48 Q12 42 20 42 Q28 42 32 48 Z" fill="#ffcccc" stroke="#e74c3c" stroke-width="1"/>
+                </g>
+                <circle cx="38" cy="36" r="14" fill="#fde0c4" stroke="#e0a878" stroke-width="1.5"/>
+                <circle cx="34" cy="34" r="1.8" fill="#2c3e50"/>
+                <circle cx="42" cy="34" r="1.8" fill="#2c3e50"/>
+                <!-- 嘴巴 -->
+                <ellipse class="mouth" cx="38" cy="42" rx="3" ry="2" fill="#c0392b"/>
+                <!-- 呕吐粒子 向上喷射 -->
+                <circle class="particle1" cx="34" cy="30" r="1.5" fill="#f1c40f"/>
+                <circle class="particle2" cx="40" cy="28" r="1.2" fill="#27ae60"/>
+                <circle class="particle3" cx="37" cy="26" r="1.3" fill="#9b59b6"/>
+                <circle class="particle4" cx="42" cy="24" r="1" fill="#e74c3c"/>
+                <!-- 喷射气流 -->
+                <path d="M38 40 Q36 30 34 22" stroke="#e74c3c" stroke-width=".8" fill="none" stroke-dasharray="1 1" opacity=".5"/>
+              </svg>
+            </div>
+            <div class="label"><b>恶心呕吐</b>：呈喷射性，与进食无关，呕吐物可为胃内容物</div>
+          </div>
+
+          <div class="symptom">
+            <div class="ico">
+              <!-- 视乳头水肿：眼球切面 + 视神经乳头肿胀 -->
+              <svg class="sv-eye" viewBox="0 0 60 60">
+                <!-- 眼球外层 -->
+                <ellipse cx="30" cy="30" rx="22" ry="16" fill="#fff" stroke="#5a9fd4" stroke-width="1.5"/>
+                <!-- 视网膜 -->
+                <path d="M30 14 Q26 22 30 30 Q34 22 30 14" fill="#ffeedd" stroke="#e0a878" stroke-width=".8"/>
+                <!-- 玻璃体 -->
+                <circle cx="30" cy="30" r="8" fill="#e8f3ff" opacity=".5"/>
+                <!-- 瞳孔 -->
+                <circle cx="30" cy="30" r="6" fill="#2c3e50"/>
+                <circle class="pupil" cx="30" cy="30" r="6" fill="#1a1a2e"/>
+                <circle cx="32" cy="28" r="1.8" fill="#fff"/>
+                <!-- 视神经乳头（肿胀突出） -->
+                <ellipse class="disc" cx="48" cy="30" rx="3" ry="4" fill="#e74c3c" stroke="#c0392b" stroke-width=".8"/>
+                <!-- 视神经 -->
+                <path d="M50 30 Q55 28 58 30" stroke="#8b6f47" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <!-- 视野模糊波纹 -->
+                <path class="blur1" d="M12 24 Q16 22 20 24" stroke="#9b59b6" stroke-width="1" fill="none" stroke-linecap="round" opacity=".5"/>
+                <path class="blur2" d="M14 36 Q18 34 22 36" stroke="#9b59b6" stroke-width="1" fill="none" stroke-linecap="round" opacity=".5"/>
+              </svg>
+            </div>
+            <div class="label"><b>视乳头水肿</b>：视力模糊、眼底检查见视神经乳头边界模糊隆起</div>
+          </div>
+
+          <div class="symptom">
+            <div class="ico">
+              <!-- 库欣反应：血压↑ + 心率↓ + 呼吸不规则 -->
+              <svg class="sv-cushing" viewBox="0 0 60 60">
+                <!-- 血压计袖带 -->
+                <rect x="4" y="38" width="16" height="14" rx="2" fill="#e74c3c" stroke="#c0392b" stroke-width="1"/>
+                <!-- 水银柱 -->
+                <rect x="34" y="44" width="4" height="10" rx="1" fill="#ddd"/>
+                <rect class="mercury" x="35" y="48" width="2" height="4" rx="1" fill="#e74c3c"/>
+                <!-- 刻度 -->
+                <line x1="34" y1="46" x2="38" y2="46" stroke="#999" stroke-width=".5"/>
+                <line x1="34" y1="40" x2="38" y2="40" stroke="#999" stroke-width=".5"/>
+                <line x1="34" y1="34" x2="38" y2="34" stroke="#999" stroke-width=".5"/>
+                <!-- 心脏（缓慢跳动） -->
+                <g class="heart">
+                  <path d="M30 36 Q26 30 22 30 Q22 26 26 26 Q30 28 30 32 Q30 28 34 26 Q38 26 38 30 Q34 30 30 36 Z" fill="#e74c3c" stroke="#c0392b" stroke-width=".8"/>
+                </g>
+                <!-- 心率数字 -->
+                <text x="46" y="32" font-size="6" fill="#c0392b" font-weight="bold">↓</text>
+                <!-- 肺部（不规则呼吸） -->
+                <ellipse class="lung" cx="10" cy="22" rx="14" ry="10" fill="#b3d9ff" stroke="#4a90c2" stroke-width="1" opacity=".7"/>
+                <line x1="10" y1="14" x2="10" y2="32" stroke="#4a90c2" stroke-width=".8"/>
+                <!-- ECG 不规则心电 -->
+                <path class="ecg-line" d="M18 52 L22 52 L24 46 L26 56 L28 50 L32 50" stroke="#1f6feb" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="label"><b>生命体征改变</b>：血压↑、心率↓、呼吸不规则（库欣三联征）</div>
+          </div>
+
+          <div class="symptom">
+            <div class="ico">
+              <!-- 意识障碍：嗜睡 → 昏迷 -->
+              <svg class="sv-conscious" viewBox="0 0 60 60">
+                <g class="head-grp">
+                  <circle class="face-color" cx="30" cy="32" r="16" fill="#fde0c4" stroke="#c5b8a8" stroke-width="1.5"/>
+                  <!-- 闭合的眼睛 -->
+                  <ellipse class="eye-l" cx="24" cy="30" rx="2.5" ry="3" fill="#2c3e50"/>
+                  <ellipse class="eye-r" cx="36" cy="30" rx="2.5" ry="3" fill="#2c3e50"/>
+                  <!-- 下垂的嘴 -->
+                  <path d="M24 40 Q30 38 36 40" stroke="#2c3e50" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                </g>
+                <!-- 漂浮的 Z 表示嗜睡 -->
+                <text class="z1" x="48" y="16" font-size="8" fill="#9b59b6" font-weight="bold">Z</text>
+                <text class="z2" x="48" y="16" font-size="6" fill="#9b59b6" font-weight="bold">z</text>
+                <text class="z3" x="48" y="16" font-size="10" fill="#9b59b6" font-weight="bold">Z</text>
+                <!-- 意识水平标尺 -->
+                <line x1="6" y1="56" x2="54" y2="56" stroke="#ccc" stroke-width="1"/>
+                <circle cx="14" cy="56" r="1.5" fill="#16a36a"/>
+                <circle cx="26" cy="56" r="1.5" fill="#f0ad4e"/>
+                <circle cx="38" cy="56" r="2" fill="#e74c3c"/>
+                <circle cx="50" cy="56" r="2.5" fill="#c0392b"/>
+                <text x="4" y="59" font-size="3.5" fill="#888">清醒</text>
+                <text x="44" y="59" font-size="3.5" fill="#c0392b">昏迷</text>
+              </svg>
+            </div>
+            <div class="label"><b>意识障碍</b>：嗜睡、烦躁不安，严重时昏迷，GCS 评分下降</div>
+          </div>
+        </div>
+
+        <div class="icp">
+          <div class="gauge">
+            <svg width="60" height="60">
+              <circle cx="30" cy="30" r="24" fill="none" stroke="#f0f3f7" stroke-width="6"/>
+              <circle id="icpArc" cx="30" cy="30" r="24" fill="none" stroke="#e74c3c" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"/>
+            </svg>
+            <div class="val" id="icpVal">0</div>
+          </div>
+          <div class="desc">
+            颅内压（ICP）实时监测<br>
+            <b id="icpNum">0 mmH₂O</b><br>
+            正常 80～180，现 <b style="color:#e74c3c">颅内压增高</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="explain">
+        <b>原因分析：</b>若引流瓶<b>过低</b>，脑脊液短时间内大量流失 → 颅内压骤降 → 脑组织塌陷、桥静脉撕裂出血；若引流瓶<b>过高或平齐</b>，引流不畅 → 脑脊液蓄积 → 颅内压进行性升高，出现上述典型表现，严重者可发生脑疝。
+      </div>
+
+      <div id="stats-fail"></div>
+      <button class="again" onclick="reset()">再答一次</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- 二维码弹层 -->
+<div class="mask" id="qrMask" onclick="hideQR(event)">
+  <div class="qr-box">
+    <h3>微信扫码答题</h3>
+    <img id="qrcode" src="qrcode.png" alt="微信扫码答题">
+    <p>用微信扫一扫，手机端打开答题</p>
+    <button class="close" onclick="hideQR()">关闭</button>
+  </div>
+</div>
+
+<script>
+  const CORRECT = 'A';
+  let picked = null;
+
+  // 模拟统计数据（如需真实统计可接后端 API）
+  const STATS = {
+    total: 1280,
+    distribution: { A: 62, B: 12, C: 14, D: 5, E: 7 } // 百分比
+  };
+
+  function choose(el) {
+    document.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    picked = el.dataset.key;
+    document.getElementById('submitBtn').disabled = false;
+  }
+
+  function submit() {
+    if (!picked) return;
+    if (picked === CORRECT) showWin();
+    else showFail();
+  }
+
+  function showWin() {
+    switchPage('page-win');
+    renderStats('stats-win', true);
+    launchConfetti();
+  }
+
+  function showFail() {
+    switchPage('page-fail');
+    renderStats('stats-fail', false);
+    setTimeout(runICP, 400);
+  }
+
+  function switchPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function reset() {
+    picked = null;
+    document.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+    document.getElementById('submitBtn').disabled = true;
+    switchPage('page-quiz');
+  }
+
+  // 二维码
+  function showQR() {
+    document.getElementById('qrMask').classList.add('show');
+  }
+  function hideQR(e) {
+    if (e && e.target.id !== 'qrMask' && e.type === 'click') return;
+    document.getElementById('qrMask').classList.remove('show');
+  }
+
+  // 统计渲染
+  function renderStats(target, isWin) {
+    const labels = { A:'高于10~15cm', B:'高于25~30cm', C:'低于15~30cm', D:'低于60cm', E:'平齐' };
+    const keys = ['A','B','C','D','E'];
+    let html = '<div class="stats"><h3>本题作答情况</h3><div class="sub2">基于 ' + STATS.total + ' 人作答数据</div>';
+    html += '<div class="rate-big"><div class="num">' + STATS.distribution.A + '%</div><div class="lab">本题正确率</div></div>';
+    keys.forEach(k => {
+      const p = STATS.distribution[k];
+      const cls = (k === CORRECT) ? 'correct' : 'wrong';
+      html += '<div class="stat-row ' + cls + '"><div class="lbl">' + k + '</div><div class="bar"><div class="fill" data-w="' + p + '"></div></div><div class="pct">' + p + '%</div></div>';
+    });
+    if (!isWin) {
+      html += '<div style="font-size:12px;color:#8a94a6;margin-top:10px;line-height:1.6">⚠️ 易错选项：<b style="color:#e74c3c">C（低于15~30cm）</b>易与"普通引流瓶低位"混淆；<b style="color:#e74c3c">B（高于25~30cm）</b>位置过高导致引流不畅。</div>';
+    }
+    html += '</div>';
+    document.getElementById(target).innerHTML = html;
+    // 触发动画
+    setTimeout(() => {
+      document.querySelectorAll('#' + target + ' .fill').forEach(f => f.style.width = f.dataset.w + '%');
+    }, 100);
+  }
+
+  // ICP 动画（数值滚动 + 弧度）
+  function runICP() {
+    const arc = document.getElementById('icpArc');
+    const valEl = document.getElementById('icpVal');
+    const numEl = document.getElementById('icpNum');
+    const target = 280; // 颅内压增高 mmH₂O
+    const max = 320;
+    const circ = 2 * Math.PI * 24;
+    let cur = 0;
+    const start = performance.now();
+    function step(t) {
+      const k = Math.min((t - start) / 1800, 1);
+      const ease = 1 - Math.pow(1 - k, 3);
+      cur = Math.round(target * ease);
+      valEl.textContent = cur;
+      numEl.textContent = cur + ' mmH₂O';
+      const ratio = cur / max;
+      arc.style.strokeDashoffset = (circ * (1 - ratio)).toFixed(2);
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // 庆祝粒子
+  function launchConfetti() {
+    const colors = ['#1f6feb','#16a36a','#f0ad4e','#e74c3c','#9b59b6'];
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDelay = (Math.random() * 0.6) + 's';
+      c.style.animationDuration = (1.8 + Math.random() * 1.2) + 's';
+      document.body.appendChild(c);
+      requestAnimationFrame(() => c.classList.add('go'));
+      setTimeout(() => c.remove(), 3200);
+    }
+  }
+</script>
+</body>
+</html>
